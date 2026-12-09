@@ -1,6 +1,7 @@
 """Static Developer OS pieces: header, footer, about panel, social link buttons, technology inventory.
 Content is the developer's real profile text (from the previous README); nothing here is generated from guesses."""
-import math
+import base64, math
+from pathlib import Path
 from ds import (W, H1, H2, H3, BODY, SMALL, MICRO, text, tspans, rect, chip, width, icon, window, svg, delay, grid, dots, esc)
 
 NAME = 'Charitra Shrestha'
@@ -16,29 +17,16 @@ TERMINAL = [('whoami', 'full-stack developer'),
 
 def header():
     h = 400
-    css = ('.orbit{transform-origin:704px 222px;animation:spin 90s linear infinite}'
-           '.orbit2{transform-origin:704px 222px;animation:spin 140s linear infinite reverse}')
+    css = ''
     b = (f'<clipPath id="hc"><rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="13"/></clipPath><g clip-path="url(#hc)">{grid(W, h, 52)}'
          f'<rect width="{W}" height="52" fill="{{surface}}"/><path d="M0 52.5H{W}" stroke="{{border}}"/></g>' + dots())
     b += text(78, 31, 'charitra@kathmandu: ~', 13, 'dim', mono=True)
     b += (f'<g class="fade"><circle cx="{W - 24 - width("init profile.sys ok", 12, True) - 12:.0f}" cy="27" r="3.5" fill="{{accent}}"/></g>'
           + text(W - 24, 31, 'init profile.sys ok', 12, 'muted', 'end', mono=True))
-    # right: abstract engineering visual, slow orbits with connected nodes
-    cx, cy = 704, 222
-    v = ''
-    for r, dash in ((112, '1 6'), (82, 'none'), (50, '2 5')):
-        v += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{{border}}" stroke-dasharray="{dash}"/>'
-    nodes = [(112, 18), (112, 140), (112, 262), (82, 78), (82, 205), (82, 320), (50, 0), (50, 170)]
-    pts = [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for r, a in nodes]
-    links = [(0, 3), (3, 6), (6, 7), (7, 4), (4, 1), (1, 4), (2, 5), (5, 0), (6, 5)]
-    o1 = ''.join(f'<path d="M{pts[i][0]:.1f} {pts[i][1]:.1f}L{pts[j][0]:.1f} {pts[j][1]:.1f}" stroke="{{border}}"/>' for i, j in links)
-    o1 += ''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{4 if k % 3 else 5.5}" fill="{{bg}}" stroke="{{{"accent" if k in (0, 4, 6) else "dim"}}}" stroke-width="1.6"/>'
-                  for k, (x, y) in enumerate(pts))
-    v += f'<g class="orbit">{o1}</g>'
-    v += f'<g class="orbit2"><circle cx="{cx + 82}" cy="{cy}" r="2.5" fill="{{accent}}"/></g>'
-    v += f'<circle cx="{cx}" cy="{cy}" r="22" fill="{{surface}}" stroke="{{accent}}" stroke-width="1.5"/>'
-    v += text(cx, cy + 5, '{ }', 15, 'accent', 'middle', mono=True, weight=700)
-    b += f'<g class="fade" style="{delay(.6)}">{v}</g>'
+    # right: the developer's own animated illustration (gen/assets/header.gif), embedded so it works inside <img>
+    gif = base64.b64encode((Path(__file__).parent / 'assets' / 'header.gif').read_bytes()).decode()
+    b += (f'<g class="fade" style="{delay(.5)}"><image x="536" y="68" width="278" height="210" '
+          f'href="data:image/gif;base64,{gif}"/></g>')
     # left: name block
     X = 48
     b += f'<g class="rise">' + text(X, 112, '> hello, world. I am', 14, 'accent', mono=True) + '</g>'
