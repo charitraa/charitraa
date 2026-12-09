@@ -2,7 +2,7 @@
 Content is the developer's real profile text (from the previous README); nothing here is generated from guesses."""
 import base64, math
 from pathlib import Path
-from ds import (W, H1, H2, H3, BODY, SMALL, MICRO, text, tspans, rect, chip, width, icon, window, svg, delay, grid, dots, esc)
+from ds import (SH, PASTELS, W, H1, H2, H3, BODY, SMALL, MICRO, text, tspans, rect, chip, width, icon, window, svg, delay, grid, dots, esc)
 
 NAME = 'Charitra Shrestha'
 ROLE = 'Software Developer'
@@ -18,27 +18,31 @@ TERMINAL = [('whoami', 'full-stack developer'),
 def header():
     h = 400
     css = ''
-    b = (f'<clipPath id="hc"><rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="13"/></clipPath><g clip-path="url(#hc)">{grid(W, h, 52)}'
-         f'<rect width="{W}" height="52" fill="{{surface}}"/><path d="M0 52.5H{W}" stroke="{{border}}"/></g>' + dots())
-    b += text(78, 31, 'charitra@kathmandu: ~', 13, 'dim', mono=True)
-    b += (f'<g class="fade"><circle cx="{W - 24 - width("init profile.sys ok", 12, True) - 12:.0f}" cy="27" r="3.5" fill="{{accent}}"/></g>'
-          + text(W - 24, 31, 'init profile.sys ok', 12, 'muted', 'end', mono=True))
+    b = (f'<clipPath id="hc"><rect x="3" y="3" width="{W - SH - 6}" height="{h - SH - 6}" rx="3"/></clipPath><g clip-path="url(#hc)">{grid(W, h, 52)}'
+         f'<rect width="{W}" height="52" fill="{{surface}}"/></g><path d="M2.75 52.5H{W - SH - 1.25}" stroke="{{ink}}" stroke-width="2"/>' + dots())
+    b += text(86, 32, 'charitra@kathmandu: ~', 13, 'ink', mono=True)
+    b += (f'<g class="fade"><circle cx="{W - SH - 22 - width("init profile.sys ok", 12, True) - 12:.0f}" cy="28" r="3.5" fill="{{accent}}"/></g>'
+          + text(W - SH - 22, 32, 'init profile.sys ok', 12, 'muted', 'end', mono=True))
     # right: the developer's own animated illustration (gen/assets/header.gif), embedded so it works inside <img>
     gif = base64.b64encode((Path(__file__).parent / 'assets' / 'header.gif').read_bytes()).decode()
     b += (f'<g class="fade" style="{delay(.5)}"><image x="536" y="68" width="278" height="210" '
           f'href="data:image/gif;base64,{gif}"/></g>')
     # left: name block
     X = 48
-    b += f'<g class="rise">' + text(X, 112, '> hello, world. I am', 14, 'accent', mono=True) + '</g>'
-    b += f'<g class="rise" style="{delay(.15)}">' + text(X - 3, 176, NAME, 56, 'ink', weight=800, ls=-1.2) + '</g>'
+    tag, tw = chip(X, 88, 'HELLO, WORLD. MY NAME IS', 'surface', 'ink', 11, False, 12, 26, 3)
+    b += f'<g class="rise">{tag}</g>'
+    first, last = NAME.split(' ', 1)
+    nm = (f'<text x="{X - 2}" y="174" font-size="58" font-weight="800" class="d">'
+          f'<tspan fill="{{ink}}">{first} </tspan><tspan fill="{{accent}}">{last}</tspan></text>')
+    b += f'<g class="rise" style="{delay(.15)}">{nm}</g>'
     b += f'<g class="rise" style="{delay(.3)}">'
-    b += text(X, 214, ROLE, 20, 'ink', weight=600)
-    pw = width(ROLE, 20) + 18
-    b += icon('pin', X + pw, 199, 17, 'muted') + text(X + pw + 22, 213, PLACE, 15, 'dim')
-    b += text(X, 244, TAGLINE, 15, 'accent', mono=True, weight=600) + '</g>'
+    b += text(X, 212, ROLE, 21, 'ink', weight=700)
+    pw = width(ROLE, 21, weight=700) + 18
+    b += icon('pin', X + pw, 197, 17, 'accent') + text(X + pw + 22, 211, PLACE, 15, 'dim')
+    b += text(X, 242, TAGLINE, 15, 'accent', mono=True, weight=700) + '</g>'
     x = X; ch = ''
-    for f in FOCUS:
-        c, w = chip(x, 262, f, 'elev', 'ink', 12, True, 11, 26); ch += c; x += w + 8
+    for f, col in zip(FOCUS, ('yellow', 'cyan', 'pink')):
+        c, w = chip(x, 260, f, col, 'ink', 12.5, False, 12, 28, 3); ch += c; x += w + 12
     b += f'<g class="rise" style="{delay(.45)}">{ch}</g>'
     # terminal block: lines appear once, slowly; cursor blinks at the end
     y = 318
@@ -57,13 +61,13 @@ def header():
 
 def footer():
     h = 150
-    b = (f'<clipPath id="fc"><rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="13"/></clipPath><g clip-path="url(#fc)">{grid(W, h, 0)}</g>')
+    b = (f'<clipPath id="fc"><rect x="3" y="3" width="{W - SH - 6}" height="{h - SH - 6}" rx="3"/></clipPath><g clip-path="url(#fc)">{grid(W, h, 0)}</g>')
     b += f'<g class="fade">' + tspans(40, 52, [('> ', 'accent'), ('echo ', 'dim'), ('"Always building something."', 'ink')], 15, weight=600) + '</g>'
-    b += f'<g class="fade" style="{delay(.5)}">' + text(40, 82, 'Open to ideas, collaboration and interesting problems.', BODY, 'dim') + '</g>'
+    b += f'<g class="fade" style="{delay(.5)}">' + text(40, 82, 'Open to ideas, collaboration and interesting problems.', 15, 'dim') + '</g>'
     b += f'<g class="fade" style="{delay(1.0)}">' + tspans(40, 118, [('charitra@kathmandu', 'accent'), (':~$ ', 'muted'), ('exit 0', 'ink')], 13) + '</g>'
     cx = 40 + width('charitra@kathmandu:~$ exit 0', 13, True) + 6
     b += f'<rect class="blink" x="{cx:.0f}" y="107" width="8" height="14" fill="{{accent}}"/>'
-    b += text(W - 40, 118, 'EOF', 12, 'muted', 'end', mono=True)
+    b += text(W - SH - 34, 118, 'EOF', 12, 'muted', 'end', mono=True)
     return svg(W, h, 'End of profile', 'Always building something. Open to ideas, collaboration and interesting problems. exit 0.', b)
 
 
@@ -83,13 +87,13 @@ def about():
     b = ''
     y = 92
     for i, (k, v) in enumerate(ABOUT):
-        g = text(48, y, k.upper() if k else '', MICRO, 'muted', mono=True, weight=600, ls=.6)
+        g = text(48, y, k.upper() if k else '', MICRO, 'accent', weight=600, ls=1.2)
         g += text(200, y, v, 15 if k == 'name' else BODY, 'accent' if k == 'contact' else 'ink', mono=k == 'contact', weight=700 if k == 'name' else 400)
         if k and i:
-            g = f'<path d="M48 {y - 20}H{W - 48}" stroke="{{border}}" stroke-dasharray="2 4"/>' + g
+            g = f'<path d="M48 {y - 20}H{W - 54}" stroke="{{line}}" stroke-dasharray="2 4"/>' + g
         b += f'<g class="rise" style="{delay(.05 * i)}">{g}</g>'
         y += 30
-    b += f'<path d="M32 74V{y - 22}" stroke="{{accent}}" stroke-width="2"/>'
+    b += f'<path d="M32 74V{y - 22}" stroke="{{accent}}" stroke-width="3"/>'
     desc = '; '.join(f'{k}: {v}' if k else v for k, v in ABOUT)
     return window(W, h, 'About Charitra Shrestha', desc, '~ $ cat about.md', 'about.md · 9 lines', b)
 
@@ -108,12 +112,14 @@ LINKS = {  # name: (icon, label, detail, primary)
 def link_button(key):
     ic, label, detail, primary = LINKS[key]
     if primary:
-        w, h = int(max(176, 68 + max(width(label, 14), width(detail, 11, True)))), 56
-        b = rect(.5, .5, w - 1, h - 1, 12, 'surface', 'border') + icon(ic, 16, 16, 24, 'accent')
-        b += text(52, 25, label, 14, 'ink', weight=700) + text(52, 42, detail, 11, 'dim', mono=True)
+        red = key == 'portfolio'
+        w, h = int(max(176, 72 + max(width(label, 15, weight=700), width(detail, 11, True)))) + 5, 61
+        b = rect(1.5, 1.5, w - 7, h - 7, 3, 'accent' if red else 'surface', 'border', sw=2, shadow=4)
+        b += icon(ic, 16, 15, 24, 'onaccent' if red else 'ink')
+        b += text(52, 25, label, 15, 'onaccent' if red else 'ink', weight=700) + text(52, 42, detail, 11, 'onaccent' if red else 'dim', mono=True)
     else:
-        w = int(56 + width(label, 13)); h = 40
-        b = rect(.5, .5, w - 1, h - 1, 10, 'bg', 'border') + icon(ic, 14, 11, 18, 'dim') + text(40, 25, label, 13, 'dim', weight=600)
+        w = int(60 + width(label, 13, weight=600)); h = 43
+        b = rect(1.5, 1.5, w - 6, h - 6, 3, 'bg', 'border', sw=1.5, shadow=3) + icon(ic, 14, 10, 18, 'ink') + text(40, 24, label, 13, 'ink', weight=600)
     return svg(w, h, label, f'{label} link' + (f': {detail}' if detail else ''), b, card=False)
 
 
@@ -135,8 +141,8 @@ def stack():
     for cat, items in STACK:            # wrap chips into lines
         lines, cur, x = [], [], CX
         for it in items:
-            w = 42 + width(it, 13)
-            if x + w > W - 40 and cur:
+            w = 44 + width(it, 13.5)
+            if x + w > W - 46 and cur:
                 lines.append(cur); cur, x = [], CX
             cur.append((it, x, w)); x += w + 8
         lines.append(cur); rows.append((cat, lines))
@@ -144,14 +150,14 @@ def stack():
     b = ''; y = y0; n = 0
     for ri, (cat, lines) in enumerate(rows):
         if ri:
-            b += f'<path d="M{LX} {y - 12}H{W - LX}" stroke="{{border}}"/>'
+            b += f'<path d="M{LX} {y - 12}H{W - LX - SH}" stroke="{{line}}"/>'
         b += text(LX, y + 22, f'0{ri + 1}', MICRO, 'accent', mono=True, weight=700)
-        b += text(LX + 26, y + 22, cat.upper(), MICRO, 'dim', mono=True, weight=600, ls=.5)
+        b += text(LX + 26, y + 22, cat.upper(), MICRO, 'ink', weight=600, ls=1.1)
         for line in lines:
             for it, x, w in line:
-                g = rect(x, y + 4, w, 30, 8, 'surface', 'border')
-                g += rect(x + 5, y + 9, 22, 20, 5, 'elev', None) + text(x + 16, y + 23, MONOGRAM[it], 9.5, 'accent', 'middle', mono=True, weight=700)
-                g += text(x + 34, y + 24, it, 13, 'ink', weight=500)
+                g = rect(x, y + 4, w, 30, 3, 'surface', 'border', sw=1.5, shadow=2)
+                g += rect(x + 5, y + 9, 24, 20, 2, PASTELS[ri], 'border', sw=1) + text(x + 17, y + 23, MONOGRAM[it], 9.5, 'ink', 'middle', mono=True, weight=700)
+                g += text(x + 36, y + 24, it, 13.5, 'ink')
                 b += f'<g class="fade" style="{delay(.03 * n)}">{g}</g>'; n += 1
             y += 40
         y += 18

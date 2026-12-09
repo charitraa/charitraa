@@ -1,20 +1,50 @@
-"""Developer OS design system: tokens, type, primitives and animation helpers shared by every SVG in art/.
+"""Design system for the profile art, matched to charitrashrestha.com.np: cream paper, ink outlines, hard offset
+shadows, pastel cards, a red accent, Bricolage Grotesque headings and Jost body text (both embedded as small subsets).
 
-Every component writes colours as {token} placeholders and calls `render()` once per theme, so dark and light
-files always come from the same drawing. Nothing here uses scripts, external fonts or external images.
+Every component writes colours as {token} placeholders; render() fills them per theme. The website has one (light)
+theme, so the -light and dark files share the same palette: the cards read as paper on GitHub's dark background too.
+Nothing here uses scripts, external fonts or external images.
 """
+import base64, colorsys, json
 from html import escape
+from pathlib import Path
 
-W = 840                                      # every full-width card; README shows them at width="100%"
-SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif"
+ASSETS = Path(__file__).resolve().parent / 'assets'
+W = 840
+SANS = "Jost,'Segoe UI',Helvetica,Arial,sans-serif"
+DISPLAY = "Bricolage,Jost,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 
-THEMES = {
-    'dark': dict(bg='#090E0C', surface='#111A15', elev='#17231C', border='#23362D', grid='#121C17',
-                 accent='#00FF9C', accent2='#00C97B', ink='#F1F5F3', dim='#90A69A', muted='#60766A', onaccent='#06130D'),
-    'light': dict(bg='#F7FAF8', surface='#FFFFFF', elev='#EEF4F0', border='#DCE7DF', grid='#EAF1EC',
-                  accent='#087F4F', accent2='#0B9C62', ink='#14271D', dim='#50675A', muted='#617869', onaccent='#FFFFFF'),
-}
+
+def hsl(h, s, l):
+    r, g, b = colorsys.hls_to_rgb(h / 360, l / 100, s / 100)
+    return '#%02X%02X%02X' % tuple(round(v * 255) for v in (r, g, b))
+
+
+SITE = dict(                                   # values from the website's CSS custom properties
+    bg=hsl(38, 62, 96),        # --cream
+    surface='#FFFFFF',         # --paper
+    elev=hsl(38, 48, 92),      # --cream-deep
+    border=hsl(210, 11, 12),   # outlines are ink, like the site
+    line='#D8D0C2',            # soft dividers
+    grid='#F0E8DA',
+    accent='#E3171B',          # --red, a touch deeper so small red text stays readable on cream
+    accent2=hsl(0, 74, 45),    # --red-deep
+    ink=hsl(210, 11, 12),      # --ink
+    dim=hsl(210, 8, 32),       # --ink-soft
+    muted='#6B6F74',
+    onaccent='#FFFFFF',
+    yellow=hsl(41, 99, 64), pink=hsl(342, 100, 88), peach=hsl(19, 97, 85), lavender=hsl(245, 100, 90),
+    blue=hsl(221, 100, 79), cyan=hsl(177, 39, 72), green=hsl(76, 39, 72),
+)
+THEMES = {'dark': dict(SITE), 'light': dict(SITE)}
+PASTELS = ['pink', 'cyan', 'yellow', 'peach', 'green', 'lavender', 'blue']
+
+_M = json.loads((ASSETS / 'metrics.json').read_text())
+_F = {n: base64.b64encode((ASSETS / f'{n}.woff2').read_bytes()).decode() for n in ('bricolage-800', 'jost-400', 'jost-600')}
+FONTS = (f"@font-face{{font-family:Bricolage;font-weight:800;src:url(data:font/woff2;base64,{_F['bricolage-800']}) format('woff2')}}"
+         f"@font-face{{font-family:Jost;font-weight:400;src:url(data:font/woff2;base64,{_F['jost-400']}) format('woff2')}}"
+         f"@font-face{{font-family:Jost;font-weight:600 700;src:url(data:font/woff2;base64,{_F['jost-600']}) format('woff2')}}")
 
 # type scale (px at 840 wide; GitHub scales the whole image, so nothing below 11)
 H1, H2, H3, BODY, SMALL, MICRO = 64, 24, 17, 14, 12.5, 11
@@ -25,7 +55,9 @@ def esc(s):
 
 
 def text(x, y, s, size=BODY, fill='ink', anchor='start', mono=False, weight=400, cls='', style='', ls=None):
-    c = ' '.join(filter(None, ['m' if mono else '', cls]))
+    disp = not mono and weight >= 700 and size >= 15
+    c = ' '.join(filter(None, ['m' if mono else '', 'd' if disp else '', cls]))
+    if disp: weight = 800
     return (f'<text x="{x:g}" y="{y:g}" font-size="{size:g}" fill="{{{fill}}}" text-anchor="{anchor}" font-weight="{weight}"'
             + (f' class="{c}"' if c else '') + (f' style="{style}"' if style else '')
             + (f' letter-spacing="{ls:g}"' if ls is not None else '') + f'>{esc(s)}</text>')
@@ -37,27 +69,30 @@ def tspans(x, y, parts, size=BODY, mono=True, weight=400):
     return f'<text x="{x:g}" y="{y:g}" font-size="{size:g}" font-weight="{weight}"{" class=\"m\"" if mono else ""} xml:space="preserve">{inner}</text>'
 
 
-def rect(x, y, w, h, r=10, fill='surface', stroke='border', extra=''):
-    s = f' stroke="{{{stroke}}}"' if stroke else ''
-    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{r:g}" fill="{{{fill}}}"{s}{extra}/>'
+def rect(x, y, w, h, r=3, fill='surface', stroke='border', extra='', sw=2, shadow=0):
+    sh = (f'<rect x="{x + shadow:g}" y="{y + shadow:g}" width="{w:g}" height="{h:g}" rx="{r:g}" fill="{{ink}}"/>' if shadow else '')
+    s = f' stroke="{{{stroke}}}" stroke-width="{sw:g}"' if stroke else ''
+    return sh + f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{r:g}" fill="{{{fill}}}"{s}{extra}/>'
 
 
-def width(s, size, mono=False):
-    """approximate rendered width, used to lay out chips without measuring fonts"""
+def width(s, size, mono=False, weight=400):
+    """rendered width from the embedded fonts' real advance widths"""
     if mono:
-        return len(s) * size * 0.61
-    narrow, wide = set('iljtf.,:;!|\'I() '), set('mwMW@%')
-    return sum(size * (0.30 if ch in narrow else 0.86 if ch in wide else 0.68 if ch.isupper() else 0.56) for ch in s)
+        return len(s) * size * 0.602
+    t = _M['bricolage-800'] if weight >= 700 and size >= 15 else _M['jost-600' if weight >= 600 else 'jost-400']
+    return sum(t.get(ch, .55) for ch in s) * size
 
 
-def chip(x, y, label, fill='elev', ink='dim', size=SMALL, mono=True, pad=10, h=24):
-    w = width(label, size, mono) + pad * 2
-    return rect(x, y, w, h, h / 2, fill, 'border') + text(x + pad, y + h / 2 + size * 0.36, label, size, ink, mono=mono), w
+def chip(x, y, label, fill='surface', ink='ink', size=12.5, mono=True, pad=10, h=24, shadow=2):
+    w = width(label, size, mono, 600 if not mono else 400) + pad * 2
+    return (rect(x, y, w, h, 3, fill, 'border', sw=1.5, shadow=shadow)
+            + text(x + pad, y + h / 2 + size * 0.36, label, size, ink, mono=mono, weight=400 if mono else 600)), w
 
 
-def dots(x=24, y=26):
-    """terminal window chrome"""
-    return ''.join(f'<circle cx="{x + i * 16}" cy="{y}" r="5" fill="none" stroke="{{border}}" stroke-width="1.5"/>' for i in range(3))
+def dots(x=26, y=27):
+    """window chrome: three filled dots in the site's red / yellow / cyan"""
+    return ''.join(f'<circle cx="{x + i * 18}" cy="{y}" r="5.5" fill="{{{c}}}" stroke="{{ink}}" stroke-width="1.5"/>'
+                   for i, c in enumerate(('accent', 'yellow', 'cyan')))
 
 
 def grid(w, h, top=0, step=40):
@@ -66,7 +101,7 @@ def grid(w, h, top=0, step=40):
     return f'<g stroke="{{grid}}" stroke-width="1">{g}</g>'
 
 
-CSS_BASE = ('text{font-family:%s}.m{font-family:%s}'
+CSS_BASE = (FONTS + 'text{font-family:%s}.d{font-family:%s;letter-spacing:-.02em}.m{font-family:%s}'
             '@keyframes fade{from{opacity:0}to{opacity:1}}'
             '@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}'
             '@keyframes blink{0%%,49%%{opacity:1}50%%,100%%{opacity:0}}'
@@ -77,7 +112,7 @@ CSS_BASE = ('text{font-family:%s}.m{font-family:%s}'
             '.blink{animation:blink 1.1s steps(1) infinite}'
             '.grow{transform-box:fill-box;transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}'
             '.draw{animation:draw 1.8s cubic-bezier(.4,0,.2,1) both}'
-            '@media (prefers-reduced-motion:reduce){*{animation:none!important}}') % (SANS, MONO)
+            '@media (prefers-reduced-motion:reduce){*{animation:none!important}}') % (SANS, DISPLAY, MONO)
 
 
 def delay(s):
@@ -86,19 +121,23 @@ def delay(s):
     return f'animation-delay:{s:.2f}s'
 
 
+SH = 6     # hard shadow offset of full cards
+
+
 def svg(w, h, title, desc, body, css='', card=True):
-    frame = (rect(.5, .5, w - 1, h - 1, 14, 'bg', 'border') if card else '')
+    frame = rect(1.5, 1.5, w - SH - 3, h - SH - 3, 4, 'bg', 'border', sw=2.5, shadow=SH) if card else ''
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-labelledby="t d">'
             f'<title id="t">{esc(title)}</title><desc id="d">{esc(desc)}</desc>'
             f'<style>{CSS_BASE}{css}</style>{frame}{body}</svg>')
 
 
 def window(w, h, title, desc, prompt, right, body, css=''):
-    """the standard Developer OS card: chrome bar with a prompt, faint grid body"""
-    top = (f'<clipPath id="c"><rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="13"/></clipPath>'
-           f'<g clip-path="url(#c)">{grid(w, h, 52)}'
-           f'<rect x="0" y="0" width="{w}" height="52" fill="{{surface}}"/><path d="M0 52.5H{w}" stroke="{{border}}"/></g>'
-           + dots() + text(78, 31, prompt, 13, 'dim', mono=True) + text(w - 24, 31, right, 12, 'muted', 'end', mono=True))
+    """the standard card: paper title bar with dots and a prompt, cream body with the site's faint grid"""
+    iw, ih = w - SH - 3, h - SH - 3
+    top = (f'<clipPath id="c"><rect x="3" y="3" width="{iw - 3}" height="{ih - 3}" rx="3"/></clipPath>'
+           f'<g clip-path="url(#c)">{grid(w, h, 52)}<rect x="0" y="0" width="{w}" height="52" fill="{{surface}}"/></g>'
+           f'<path d="M2.75 52.5H{iw + .25}" stroke="{{ink}}" stroke-width="2"/>'
+           + dots() + text(86, 32, prompt, 13, 'ink', mono=True) + text(w - SH - 22, 32, right, 12, 'muted', 'end', mono=True))
     return svg(w, h, title, desc, top + body, css)
 
 
@@ -120,7 +159,7 @@ def write(out_dir, name, svg_text):
 
 
 # --------------------------------------------------------------- icons (24x24 line icons, stroke = token)
-def icon(name, x, y, s=24, col='accent', sw=1.8):
+def icon(name, x, y, s=24, col='ink', sw=1.9):
     k = s / 24
     g = f'<g transform="translate({x:g} {y:g}) scale({k:g})" fill="none" stroke="{{{col}}}" stroke-width="{sw / k:g}" stroke-linecap="round" stroke-linejoin="round">'
     P = {

@@ -5,7 +5,7 @@ Every image in `art/` is drawn by `gen/build.py`. Each image has a dark file and
 
 | file | draws | data |
 |---|---|---|
-| `ds.py` | design system: theme tokens, type scale, window card, chips, icons, animation helpers | none |
+| `ds.py` | design system matched to charitrashrestha.com.np: cream paper, ink outlines, hard shadows, pastel cards, red accent, embedded Bricolage Grotesque + Jost | none |
 | `art_static.py` | header, footer, about, link buttons, stack | text in the file |
 | `art_projects.py` | NepLang flagship card, five project cards, "all repos" card | GitHub repo metadata |
 | `analyze.py` | commit clock, language journey, WakaTime telemetry, contribution summary | GitHub API, WakaTime public stats |
@@ -13,6 +13,8 @@ Every image in `art/` is drawn by `gen/build.py`. Each image has a dark file and
 Run locally: `GITHUB_TOKEN=$(gh auth token) python3 gen/build.py`
 
 ## Rules the art follows
+- The palette is copied from the website's CSS (`SITE` in `ds.py`). The site has one theme, so the dark and `-light` files share it. To change both later, edit `SITE`.
+- Fonts are Latin subsets in `gen/assets/*.woff2` (OFL), embedded as data URIs. `metrics.json` holds their glyph widths, so text layout is measured, not guessed.
 - Colours are `{token}` placeholders resolved by `ds.render()`. Never hardcode a hex in a component; add a token to both themes in `ds.THEMES`.
 - No scripts, external fonts or external images inside the SVGs. GitHub shows them as `<img>`.
 - Animations use `fill-mode: both`, and reduced motion turns them off. If CSS animation never runs, the finished frame shows.
