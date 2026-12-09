@@ -36,6 +36,8 @@ SITE = dict(                                   # values from the website's CSS c
     onaccent='#FFFFFF',
     yellow=hsl(41, 99, 64), pink=hsl(342, 100, 88), peach=hsl(19, 97, 85), lavender=hsl(245, 100, 90),
     blue=hsl(221, 100, 79), cyan=hsl(177, 39, 72), green=hsl(76, 39, 72),
+    # commit-clock periods: deeper versions of the lavender / yellow / peach / cyan pastels
+    night='#6A5AE0', morning='#E8A100', afternoon='#F05A28', evening='#1E9A90',
 )
 THEMES = {'dark': dict(SITE), 'light': dict(SITE)}
 PASTELS = ['pink', 'cyan', 'yellow', 'peach', 'green', 'lavender', 'blue']

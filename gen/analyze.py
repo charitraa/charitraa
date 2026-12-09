@@ -18,6 +18,7 @@ IGNORE_LANGS = {'Rich Text Format'}
 PRIVATE_FIRST_USE = {'PHP': ('2024-06-23', '#4F5D95')}   # pcpscollege (private), later the Marwadi sites
 WAKA_USER = '8b338e0c-5f4d-4b55-9596-6a45dec526a1'
 PERIODS = [('Night', 0, 6), ('Morning', 6, 12), ('Afternoon', 12, 18), ('Evening', 18, 24)]
+PERIOD_OF = lambda k: PERIODS[k // 6][0].lower()      # colour token for an hour
 
 
 def foot(h, lines):
@@ -67,8 +68,8 @@ def clock(D):
         if not hours[k]:
             continue
         (x0, y0), (x1, y1) = pt(k + .5, r0 + 6), pt(k + .5, r0 + 8 + (r1 - r0 - 12) * hours[k] / mx)
-        op = 1 if k == peak else .18 + .7 * hours[k] / mx
-        b += (f'<path class="b" style="{delay(k * .035)}" d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}" stroke="{{{"accent" if k == peak else "ink"}}}" '
+        op = 1 if k == peak else .4 + .6 * hours[k] / mx
+        b += (f'<path class="b" style="{delay(k * .035)}" d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}" stroke="{{{PERIOD_OF(k)}}}" '
               f'stroke-opacity="{op:.2f}" stroke-width="{10 if k == peak else 8}" stroke-linecap="round"/>')
     xs, ys = pt(peak + .5, r1)
     b += f'<g class="scan"><path d="M{cx} {cy}L{xs:.1f} {ys:.1f}" stroke="{{accent}}" stroke-opacity=".5"/><circle cx="{xs:.1f}" cy="{ys:.1f}" r="3" fill="{{accent}}"/></g>'
@@ -91,7 +92,7 @@ def clock(D):
     for n, c in per:
         f = c / max(1, total)
         b += text(X, y + 4, n, 12.5, 'ink') + rect(X + 100, y - 4, 180, 8, 1, 'surface', 'border', sw=1.2)
-        b += f'<rect class="grow" x="{X + 100}" y="{y - 4}" width="{max(3, 180 * f):.1f}" height="8" rx="1" fill="{{{'accent' if n == best else 'ink'}}}"/>'
+        b += f'<rect class="grow" x="{X + 100}" y="{y - 4}" width="{max(3, 180 * f):.1f}" height="8" rx="1" fill="{{{n.lower()}}}" stroke="{{ink}}" stroke-width="1.2"/>'
         b += text(X + 330, y + 4, f'{f:.0%}', 12, 'ink', 'end', mono=True, weight=700); y += 22
     period = f'{first:%b %Y} – {last:%b %Y}' if first else 'no data'
     b += foot(h, [f'Source: GitHub commit timestamps, public repos, {period}. Timer-driven repos excluded.',
