@@ -115,16 +115,8 @@ charitra@kathmandu:~$ echo $CONTACT
 
 ---
 
-### `> ./galaxy`
-
 <!-- Profile art: every image below is redrawn from live GitHub stats every 6 hours by .github/workflows/profile-art.yml.
      To remove one, delete its block from ART:name to /ART:name (and its function in gen/build.py if you like). -->
-
-<!-- ART:galaxy -->
-<p align="center"><img src="art/galaxy.svg" width="100%" alt="🌌 Galaxy of commits" /></p>
-<!-- /ART:galaxy -->
-
----
 
 ### `> analyze --me`
 
