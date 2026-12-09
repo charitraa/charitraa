@@ -22,11 +22,8 @@ jobs:
         with: { python-version: '3.12' }
       - name: Draw the art from live stats
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python gen/build.py
-          pip install -q chess==1.11.2
-          python gen/interact.py --refresh   # redraws the chess board section
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # public repo data only; nothing secret is drawn
+        run: python gen/build.py                      # unchanged files are not rewritten, so no empty commits
       - name: Commit if anything changed
         run: |
           git add art README.md data
