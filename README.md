@@ -35,7 +35,7 @@
 <p align="center"><sub>EducationERP &nbsp;→&nbsp; <a href="https://github.com/charitraa/EducationERPApi">API</a> · <a href="https://github.com/charitraa/EducationERPAdmin">admin portal</a> · <a href="https://github.com/charitraa/EducationERPStudent">student app</a> &nbsp;|&nbsp; CyberSecurityCourses &nbsp;→&nbsp; <a href="https://github.com/charitraa/CyberSecurityCourses">repo</a> · <a href="https://courses.charitrashrestha.com.np">site</a></sub></p>
 
 <p align="center">
-  <a href="https://github.com/charitraa/Blog_Server"><picture><source media="(prefers-color-scheme: light)" srcset="art/project-blog-light.svg"/><img src="art/project-blog.svg" width="49%" alt="Mindful Blog"/></picture></a>
+  <a href="https://github.com/charitraa/Marginalia"><picture><source media="(prefers-color-scheme: light)" srcset="art/project-blog-light.svg"/><img src="art/project-blog.svg" width="49%" alt="Marginalia: a full-stack publishing platform, React and TypeScript frontend on a Django REST API"/></picture></a>
   <a href="https://github.com/charitraa/Python_Script"><picture><source media="(prefers-color-scheme: light)" srcset="art/project-scripts-light.svg"/><img src="art/project-scripts.svg" width="49%" alt="Python Scripts"/></picture></a>
 </p>
 <p align="center">

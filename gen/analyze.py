@@ -25,6 +25,15 @@ def foot(h, lines):
 
 
 # ------------------------------------------------------------------------------------------ clock
+def h12(k):
+    return f'{(k % 12) or 12} {"AM" if k % 24 < 12 else "PM"}'
+
+
+def span12(k):
+    a, b = h12(k), h12(k + 1)
+    return f'{a.split()[0]}–{b}' if a.split()[1] == b.split()[1] else f'{a} – {b}'
+
+
 def clock(D):
     hours, repos, first, last = [0] * 24, set(), None, None
     for repo, when in D['commit_times']:
@@ -46,8 +55,8 @@ def clock(D):
     for k in range(24):
         (x0, y0), (x1, y1) = pt(k, r1 + 4), pt(k, r1 + (10 if k % 6 == 0 else 6))
         b += f'<path d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}" stroke="{{muted}}"/>'
-    for k, lab in ((0, '00'), (6, '06'), (12, '12'), (18, '18')):
-        x, y = pt(k, r1 + 21); b += text(round(x, 1), round(y + 4, 1), lab, 11, 'dim', 'middle', mono=True)
+    for k, anc, dx in ((0, 'middle', 0), (6, 'start', -6), (12, 'middle', 0), (18, 'end', 6)):
+        x, y = pt(k, r1 + 21); b += text(round(x + dx, 1), round(y + 4, 1), h12(k), 11, 'dim', anc, mono=True)
     R = r1 + 38
     for name, a0, a1 in PERIODS:
         (xa, ya), (xb, yb), (xm, ym) = pt(a0 + .2, R), pt(a1 - .2, R), pt((a0 + a1) / 2, R)
@@ -70,7 +79,7 @@ def clock(D):
     b += text(X, 100, 'Commit clock', 28, 'ink', weight=800) + text(X, 124, 'When my commits are made, by hour of day.', 14, 'dim')
     per = [(n, sum(hours[a:c])) for n, a, c in PERIODS]
     best = max(per, key=lambda p: p[1])[0]
-    stats = [('MOST ACTIVE HOUR', f'{peak:02d}:00–{(peak + 1) % 24:02d}:00', f'{hours[peak]} commits'),
+    stats = [('MOST ACTIVE HOUR', span12(peak), f'{hours[peak]} commits'),
              ('MOST ACTIVE PERIOD', best, f'{max(c for _, c in per) / max(1, total):.0%} of commits'),
              ('RECORDED', f'{total:,} commits', f'{len(repos)} repos')]
     y = 150
@@ -87,7 +96,7 @@ def clock(D):
     period = f'{first:%b %Y} – {last:%b %Y}' if first else 'no data'
     b += foot(h, [f'Source: GitHub commit timestamps, public repos, {period}. Timer-driven repos excluded.',
                   'GitHub commit activity. Not hours spent coding, not a measure of productivity.'])
-    desc = (f'Commit clock, Asia/Kathmandu: {total} commits from {period}. Most active hour {peak:02d}:00, most active period {best}. '
+    desc = (f'Commit clock, Asia/Kathmandu: {total} commits from {period}. Most active hour {span12(peak)}, most active period {best}. '
             + ', '.join(f'{n} {c}' for n, c in per) + '.')
     return window(W, h, 'Commit clock', desc, '~ $ analyze --me --clock', 'Asia/Kathmandu · UTC+05:45', b, css)
 

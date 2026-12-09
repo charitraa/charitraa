@@ -1,6 +1,6 @@
 """Static Developer OS pieces: header, footer, about panel, social link buttons, technology inventory.
 Content is the developer's real profile text (from the previous README); nothing here is generated from guesses."""
-import base64, math
+import base64, json, math
 from pathlib import Path
 from ds import (SH, PASTELS, W, H1, H2, H3, BODY, SMALL, MICRO, text, tspans, rect, chip, width, icon, window, svg, delay, grid, dots, esc)
 
@@ -129,6 +129,7 @@ STACK = [
     ('Databases', ['MySQL', 'MongoDB', 'SQLite']),
     ('Environment', ['Git', 'GitHub Actions', 'Linux', 'Kali', 'VS Code']),
 ]
+LOGOS = json.loads((Path(__file__).parent / 'assets' / 'icons.json').read_text())   # Simple Icons (CC0)
 MONOGRAM = {'C': 'C', 'Python': 'Py', 'JavaScript': 'JS', 'TypeScript': 'TS', 'PHP': 'Php', 'Dart': 'Dt', 'HTML': '<>', 'CSS': '{}',
             'Django': 'Dj', 'React': 'Re', 'Node.js': 'No', 'Express': 'Ex', 'Flutter': 'Fl', 'Bootstrap': 'Bs', 'WordPress': 'Wp',
             'Three.js': '3D', 'MySQL': 'My', 'MongoDB': 'Mg', 'SQLite': 'Sq', 'Git': 'Gt', 'GitHub Actions': 'GA', 'Linux': 'Lx',
@@ -141,7 +142,7 @@ def stack():
     for cat, items in STACK:            # wrap chips into lines
         lines, cur, x = [], [], CX
         for it in items:
-            w = 44 + width(it, 13.5)
+            w = 45 + width(it, 13.5)
             if x + w > W - 46 and cur:
                 lines.append(cur); cur, x = [], CX
             cur.append((it, x, w)); x += w + 8
@@ -156,8 +157,12 @@ def stack():
         for line in lines:
             for it, x, w in line:
                 g = rect(x, y + 4, w, 30, 3, 'surface', 'border', sw=1.5, shadow=2)
-                g += rect(x + 5, y + 9, 24, 20, 2, PASTELS[ri], 'border', sw=1) + text(x + 17, y + 23, MONOGRAM[it], 9.5, 'ink', 'middle', mono=True, weight=700)
-                g += text(x + 36, y + 24, it, 13.5, 'ink')
+                g += rect(x + 5, y + 8, 25, 22, 2, PASTELS[ri], 'border', sw=1)
+                if it in LOGOS:
+                    g += f'<path transform="translate({x + 10:g} {y + 12:g}) scale(.625)" d="{LOGOS[it]}" fill="{{ink}}"/>'
+                else:
+                    g += text(x + 17.5, y + 23, MONOGRAM[it], 9.5, 'ink', 'middle', mono=True, weight=700)
+                g += text(x + 37, y + 24, it, 13.5, 'ink')
                 b += f'<g class="fade" style="{delay(.03 * n)}">{g}</g>'; n += 1
             y += 40
         y += 18
